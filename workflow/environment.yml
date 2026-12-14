@@ -1,0 +1,16 @@
+# Target versions observed in the local tests, not a solved or lockfile-verified environment.
+# Run a conda solve and validate on the target platform before relying on reproducibility.
+name: cbio-gi
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.13.9
+  - snakemake=9.23.1
+  - pytest=9.0.2
+  - r-base=4.5.2
+  - r-jsonlite=2.0.0
+  - r-digest=0.6.39
+  - r-ggplot2=4.0.3
+  - r-survival=3.8.6
+  - r-readxl=1.5.0

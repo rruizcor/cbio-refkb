@@ -41,7 +41,10 @@ Phase 1 pulls 7 of the 60 tables, a small fraction of the full 87 GB dump. Set `
 
 ## Data and licensing
 
-- No data is committed to this repo (`data/` and `builds/` are git-ignored).
+- Large source data and results are not committed (`data/` and `builds/` are
+  git-ignored). Twenty explicitly requested public GDC segment fixtures are
+  included under `tests/fixtures/tcga_gi` for regression testing, with source
+  provenance and checksums.
 - The source database is distributed under **AGPL-3.0**, and individual studies carry their own terms.
   Review with your institution before redistributing builds or embedding them in a clinical or
   commercial service. Choose this repo's own code license separately.
@@ -49,3 +52,13 @@ Phase 1 pulls 7 of the 60 tables, a small fraction of the full 87 GB dump. Set `
 ## Roadmap
 
 See [docs/DESIGN.md](docs/DESIGN.md).
+
+## TCGA genomic index research workflow
+
+The canonical shared implementation is `refkb.genomic_index`; it is used by
+the TCGA workflow and the research-only ONT and WES segment adapters. See
+[methods.md](methods.md), [the workflow guide](docs/gi_workflow.md), and the
+[locked annotation sources](docs/gi_annotation_sources.md). A prespecified
+SARC subtype gate must pass before results are released. Array-CGH cutoffs
+have not been validated for SNP6, ONT or WES, and this resource is not a
+clinical diagnostic tool.
