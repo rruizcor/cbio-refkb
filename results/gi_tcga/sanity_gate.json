@@ -1,0 +1,25 @@
+{
+  "config_sha256": "adf7a8ec9f3daea6f8e88a5f2a57fffd72762247539e928c0d9f61043d7a9a28",
+  "criterion": "SS median strictly below each of DDLPS, LMS, UPS, MFS and MPNST when adequately sampled; minimum per required subtype",
+  "medians": {
+    "DDLPS": 1860.5,
+    "LMS": 252.5090909090909,
+    "MFS": 1035.198051948052,
+    "MPNST": 640.7619047619048,
+    "SS": 16.0,
+    "UPS": 927.15
+  },
+  "minimum_per_subtype": 3,
+  "n": {
+    "DDLPS": 59,
+    "LMS": 100,
+    "MFS": 24,
+    "MPNST": 9,
+    "SS": 10,
+    "UPS": 50
+  },
+  "passed": true,
+  "reasons": [],
+  "sample_sha256": "7f2867cdf3a3c3e5345b8604697f321cb7f15bf01f5289b3385807cf7926d30c",
+  "underpowered_optional_subtypes": []
+}

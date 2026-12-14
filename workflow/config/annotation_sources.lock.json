@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "description": "Public annotation inputs, frozen by content SHA-256; no controlled data.",
+  "sources": [
+    {
+      "name": "tcga_cdr",
+      "filename": "TCGA-CDR-SupplementalTableS1.xlsx",
+      "url": "https://api.gdc.cancer.gov/data/1b5f413e-a8d1-4d10-92eb-7c4ae739ed81",
+      "sha256": "ea594c0fbb6731477c7ac511fab449ca9c38b0d42d269591ed9f5c4090e75a5a",
+      "access": "open"
+    },
+    {
+      "name": "sarc_histology",
+      "filename": "sarc_tcga_pan_can_atlas_2018_data_clinical_sample.txt",
+      "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/d5f07cdbc33a25089222f91c6ec07a972da783a4/public/sarc_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+      "sha256": "ef919038bd6bd6803fe84e67b4a966e60301e7fd421ed10e3ea767245cce6c44",
+      "access": "open"
+    },
+    {
+      "name": "absolute_purity_ploidy",
+      "filename": "TCGA_mastercalls.abs_tables_JSedit.fixed.txt",
+      "url": "https://api.gdc.cancer.gov/data/4f277128-f793-4354-a13d-30cc7fe9f6b5",
+      "sha256": "f430a975433d82e0098d7405619d4f12a0c765fcd97e7d63cc9b1de7f2d763cd",
+      "access": "open"
+    },
+    {
+      "name": "aneuploidy",
+      "filename": "PANCAN_ArmCallsAndAneuploidyScore_092817.txt",
+      "url": "https://api.gdc.cancer.gov/data/4c35f34f-b0f3-4891-8794-4840dd748aad",
+      "sha256": "c8a7f3dd059a5dc3b66b85ba53c0a6d0cd6c20be71e72b843b0eff7318e8a23c",
+      "access": "open"
+    },
+    {
+      "name": "gene_copy_number",
+      "filename": "all_thresholded.by_genes_whitelisted.tsv",
+      "url": "https://api.gdc.cancer.gov/data/7d64377f-2cea-4ee3-917f-8fcfbcd999e7",
+      "sha256": "2385dbf568458ae943c51b6f29b1e933ebb5b83acb03e783cb89ccaf241abfb1",
+      "access": "open"
+    }
+  ]
+}
