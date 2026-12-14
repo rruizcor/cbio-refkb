@@ -1,0 +1,85 @@
+{
+  "sample_sha256": "01d4201c2e59de08bfc75d57a9d2f0ba4570573aa4083f675f7d382ca87524c1",
+  "config_sha256": "afdfc23a6cb6470d7a124b53c8c780c582f89ee8e2957821f7ff76cccf4deaf9",
+  "gate_sha256": "f9185c080e7a41f4899f005f25757d785ebe7d3ac30c72f89d705f98b62c57d5",
+  "analysis_script_sha256": "2047558e51cc234ad1bdac1dbfae1aee5366f284170853ea77fc52a7d0cf6d42",
+  "config": {
+    "inputs": {
+      "manifest": "workflow/manifests/gdc_masked_primary.release46.json",
+      "raw_dir": "data/gi/segments",
+      "annotations": "data/gi/annotations_with_genotypes.tsv",
+      "annotation_provenance": "data/gi/genotypes.provenance.json",
+      "base_annotations": "data/gi/annotations.tsv",
+      "base_annotation_provenance": "data/gi/annotations.provenance.json",
+      "mask_bed": "workflow/resources/GRCh38.mask.bed",
+      "mask_sha256": "804aef2224a903013fc032a69237a8e8905699da69c29617921f6fd279cf896d",
+      "absolute_manifest": "workflow/manifests/gdc_ascat2.release46.json"
+    },
+    "output_dir": "builds/gi_tcga_v2",
+    "annotation_sources": {
+      "cdr": "data/gi/source/TCGA-CDR-SupplementalTableS1.xlsx",
+      "cdr_sha256": "ea594c0fbb6731477c7ac511fab449ca9c38b0d42d269591ed9f5c4090e75a5a",
+      "sarc": "data/gi/source/sarc_tcga_pan_can_atlas_2018_data_clinical_sample.txt",
+      "sarc_sha256": "ef919038bd6bd6803fe84e67b4a966e60301e7fd421ed10e3ea767245cce6c44",
+      "absolute": "data/gi/source/TCGA_mastercalls.abs_tables_JSedit.fixed.txt",
+      "absolute_sha256": "f430a975433d82e0098d7405619d4f12a0c765fcd97e7d63cc9b1de7f2d763cd",
+      "aneuploidy": "data/gi/source/PANCAN_ArmCallsAndAneuploidyScore_092817.txt",
+      "aneuploidy_sha256": "c8a7f3dd059a5dc3b66b85ba53c0a6d0cd6c20be71e72b843b0eff7318e8a23c"
+    },
+    "genotype_sources": {
+      "maf": "../tcga-cancer-phylogeny/mc3.v0.2.8.PUBLIC.maf.gz",
+      "maf_sha256": "cb0caa0e3a80a24cc4ccaaacc95c690a4032cc87c8ac78519a5b33f3aa3f6b81",
+      "gene_cn": "data/gi/source/all_thresholded.by_genes_whitelisted.tsv",
+      "gene_cn_sha256": "2385dbf568458ae943c51b6f29b1e933ebb5b83acb03e783cb89ccaf241abfb1"
+    },
+    "genome_build": "GRCh38",
+    "primary": {
+      "mode": "log2",
+      "merge": true,
+      "min_probes": 10,
+      "min_size": 0
+    },
+    "thresholds": {
+      "gain": 0.25,
+      "loss": -0.25,
+      "low_purity": 0.3
+    },
+    "sensitivity": {
+      "modes": ["log2", "log2_purity_adjusted", "absolute_cn"],
+      "merge": [true, false],
+      "min_sizes": [0, 1000000, 5000000],
+      "absolute_cn_min_probes": null
+    },
+    "mask": {
+      "autosomes_only": true,
+      "max_merge_gap": null
+    },
+    "sanity": {
+      "min_n_per_subtype": 3,
+      "reference_subtype": "SS",
+      "high_subtypes": ["DDLPS", "LMS", "UPS", "MFS"]
+    },
+    "analysis": {
+      "min_cox_n": 20,
+      "min_cox_events": 10
+    },
+    "arm_rule": {
+      "plan": "docs/gi_arm_rule.md",
+      "arms_bed": "workflow/resources/GRCh38.arms.bed",
+      "arms_sha256": "b552143668eac1744dc278a914e818b16f87e6d08cbaeab47d57c009effbe8e5",
+      "arm_collapse": true,
+      "arm_fraction": 0.9,
+      "sensitivity": {
+        "arm_off": {
+          "arm_collapse": false
+        },
+        "arm_frac_0.8": {
+          "arm_collapse": true,
+          "arm_fraction": 0.8
+        }
+      }
+    }
+  },
+  "outputs": ["gi_by_cancer_type.tsv", "gi_by_project.pdf", "gi_by_sarc_histology.pdf", "gi_vs_purity.pdf", "gi_vs_ploidy.pdf", "gi_comparators.tsv", "gi_category_robustness.tsv", "gi_category_transitions.tsv", "gi_by_genotype.tsv", "gi_cox_models.tsv", "gi_cox_status.tsv", "gi_km_sarc_pfi.pdf", "gi_km_sarc_os.pdf", "analysis_notes.md"],
+  "notes": ["All results are exploratory associations in an observational cohort; no cut-points are tuned to outcomes.", "TCGA sarcomas are almost all malignant; this assesses prognosis within malignancy and cannot calibrate a benign/malignant cut-off.", "Uterine LMS was not identifiable from supplied UCS/UCEC histology annotations.", "Cox models use complete cases; SARC models adjust for age, histology and purity, with Efron ties. Kaplan-Meier curves are unadjusted.", "Cox and Kaplan-Meier minima: 20 patients and 10 events. Quartile models are unavailable when boundaries are tied or any quartile empty.", "Gene status is accepted only when provided; an absent mutation or gene-level CN annotation is explicitly unavailable, never interpreted as wild type. Columns named GENE_mutation and GENE_cn are treated separately; GENE or GENE_status is unspecified."]
+}

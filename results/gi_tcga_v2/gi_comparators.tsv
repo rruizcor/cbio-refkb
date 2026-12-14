@@ -1,0 +1,3 @@
+comparator	n	spearman	status	config_sha256
+fraction_genome_altered	10489	0.717052322967303	ok	afdfc23a6cb6470d7a124b53c8c780c582f89ee8e2957821f7ff76cccf4deaf9
+aneuploidy_score	9977	0.517243946842523	ok	afdfc23a6cb6470d7a124b53c8c780c582f89ee8e2957821f7ff76cccf4deaf9
