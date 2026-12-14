@@ -72,3 +72,13 @@ fixture.
   as v1 generated it. Also: the first draft of check 2's test was built with losses covering 87.8% of the arm,
   below the threshold, so it correctly counted 3; the test was rebuilt to 96% coverage as the check intends. The
   rule did not change.
+
+## Acceptance check results (2026-12-13)
+
+1–3. Pass (`tests/test_gi_arm_rule.py`).
+4. Pass on the 20-sample fixture, and at full scale: re-running v1 with this core reproduced every published v1
+   analysis table for all 10,489 TCGA tumours byte for byte.
+5. GSE67189 (public SNP6 fibromas, re-segmented outside this repository): the three normal ovaries' GI did not rise
+   at any setting. With events under 5 Mb excluded, all four trisomy-12 tumours count chromosome 12 once (GI 49–64
+   → 1). At the primary setting chromosome 12 counts once in 1 of 4; that series fails its normal-tissue control at
+   the primary setting anyway (normal ovaries GI 386–566), so this is reported, not acted on.
