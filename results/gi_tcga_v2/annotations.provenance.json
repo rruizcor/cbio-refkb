@@ -1,0 +1,26 @@
+{
+  "manifest_sha256": "3df4b28dd409fc1b038bc036340fb3ca1b9801ac742469ea57bb00dce4c53890",
+  "source_sha256": {
+    "cdr": "ea594c0fbb6731477c7ac511fab449ca9c38b0d42d269591ed9f5c4090e75a5a",
+    "sarc": "ef919038bd6bd6803fe84e67b4a966e60301e7fd421ed10e3ea767245cce6c44",
+    "absolute": "f430a975433d82e0098d7405619d4f12a0c765fcd97e7d63cc9b1de7f2d763cd",
+    "aneuploidy": "c8a7f3dd059a5dc3b66b85ba53c0a6d0cd6c20be71e72b843b0eff7318e8a23c"
+  },
+  "output_sha256": "7ade4fa7f37074107fbec0da3b7e94059549dab9a0220c29700cdcc3b7357d76",
+  "counts": {
+    "manifest_samples": 10489,
+    "cdr_patient_matches": 10451,
+    "sarc_sample_matches": 254,
+    "histology_mapped": 252,
+    "exact_aliquot_matches": 9290,
+    "unique_vial_matches": 135,
+    "ambiguous_vial_unmatched": 0,
+    "purity_available": 9298,
+    "ploidy_available": 9298,
+    "aneuploidy_available": 9977,
+    "os_available": 10415,
+    "pfi_available": 10413
+  },
+  "identity_policy": "CDR patient; SARC and aneuploidy unique sample-15; ABSOLUTE exact aliquot then unique matching sample-vial-16; never patient-only",
+  "warnings": ["Unique-vial ABSOLUTE matches may use a different aliquot; match method and source aliquot are retained.", "Uterine LMS is not identifiable from these sources.", "Mutation and gene-level CN statuses not supplied; missing is not wild type."]
+}
