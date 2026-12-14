@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 from dataclasses import replace
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 import math
@@ -53,6 +54,17 @@ def read_masks(path):
     return masks
 
 
+def coordinate(value):
+    """Accept exact integral decimal/scientific notation, reject fractions."""
+    try:
+        number = Decimal(value)
+    except InvalidOperation as exc:
+        raise ValueError("Invalid GDC coordinate") from exc
+    if not number.is_finite() or number != number.to_integral_value() or number < 1:
+        raise ValueError("GDC coordinate must be a positive integer")
+    return int(number)
+
+
 def checked_segments(record, raw_dir, mode, qc=None):
     if record["access"] != "open" or record["genome_build"] != "GRCh38":
         raise ValueError("All segments must be open access and GRCh38")
@@ -63,11 +75,13 @@ def checked_segments(record, raw_dir, mode, qc=None):
     if not rows:
         raise ValueError("Empty segment file: " + str(path))
     result = []
+    scientific = False
     for row in rows:
         if row["GDC_Aliquot"] != record["aliquot_id"]:
             raise ValueError("Segment aliquot does not match frozen manifest: " + str(path))
         # GDC segment positions are 1-based inclusive; shared package uses BED intervals.
-        kwargs = {"chrom": row["Chromosome"], "start": int(row["Start"]) - 1, "end": int(row["End"])}
+        scientific |= any("e" in row[key].lower() for key in ("Start", "End"))
+        kwargs = {"chrom": row["Chromosome"], "start": coordinate(row["Start"]) - 1, "end": coordinate(row["End"])}
         if mode == "absolute_cn":
             kwargs["total_cn"] = float(row["Copy_Number"])
             if float(row["Major_Copy_Number"]) + float(row["Minor_Copy_Number"]) != kwargs["total_cn"]:
@@ -94,6 +108,8 @@ def checked_segments(record, raw_dir, mode, qc=None):
         normalized.append(segment)
     if qc is not None and corrections:
         qc.append(f"{mode}_shared_endpoints_trimmed_{corrections}")
+    if qc is not None and scientific:
+        qc.append(f"{mode}_scientific_notation_coordinate")
     return normalized
 
 

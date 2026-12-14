@@ -107,6 +107,9 @@ def test_gdc_shared_endpoint_trimmed_and_larger_overlap_rejected(tmp_path):
     assert compute_genomic_index(segments, config=GIConfig(min_probes=10, min_size=101)).GI > 0
     with pytest.raises(ValueError, match="more than one"):
         samples.checked_segments(make(99), tmp_path, "log2")
+    assert samples.coordinate("1.4e+07") == 14000000
+    with pytest.raises(ValueError, match="positive integer"):
+        samples.coordinate("1.25")
 
 
 def test_staged_process_preserves_missing_ascat_and_annotation(tmp_path):

@@ -54,6 +54,9 @@ After an interim primary outcome run, the implementation was corrected to
 retain the original segment length when applying the 1 Mb and 5 Mb sensitivity
 filters at those boundaries. The primary minimum size remains zero; the final
 run repeats the gate and outcome analysis using the corrected core.
+Some ASCAT coordinates use scientific notation; they are interpreted as the
+integer represented in the source and flagged because source rounding cannot
+be ruled out. Nonintegral coordinates fail validation.
 
 The hg19/GRCh37 and hg38/GRCh38 masks use pinned UCSC gap and cytoband snapshots;
 they include gaps, `acen` centromere bands and acrocentric p arms. Arm intervals,
@@ -107,4 +110,5 @@ and analyses are exploratory.
 These TCGA sarcomas are predominantly malignant: associations test prognosis
 within malignancy and cannot calibrate benign versus malignant discrimination.
 The original published thresholds and cutoffs arose from array-CGH uterine
-smooth-muscle tumours and are exploratory for SNP6 and sequencing platforms.
+smooth-muscle tumours ([Croce et al., 2018](https://doi.org/10.1038/modpathol.2017.185))
+and are exploratory for SNP6 and sequencing platforms.
