@@ -41,10 +41,11 @@ Phase 1 pulls 7 of the 60 tables, a small fraction of the full 87 GB dump. Set `
 
 ## Data and licensing
 
-- Large source data and results are not committed (`data/` and `builds/` are
-  git-ignored). Twenty explicitly requested public GDC segment fixtures are
-  included under `tests/fixtures/tcga_gi` for regression testing, with source
-  provenance and checksums.
+- Large source data and working builds are not committed (`data/` and `builds/`
+  are git-ignored). Twenty explicitly requested public GDC segment fixtures
+  are included under `tests/fixtures/tcga_gi` for regression testing, with
+  source provenance and checksums. The checked-in research result snapshot is
+  under `results/gi_tcga/`.
 - The source database is distributed under **AGPL-3.0**, and individual studies carry their own terms.
   Review with your institution before redistributing builds or embedding them in a clinical or
   commercial service. Choose this repo's own code license separately.

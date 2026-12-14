@@ -1,0 +1,50 @@
+{
+  "base_annotation_provenance_sha256": "3c9ee14d4e96c906acd4df6f67263d24a631b3de1bb1a0f168863561dcdd01d6",
+  "copy_number": "PanCanAtlas thresholded GISTIC calls -2,-1,0,1,2 preserved as ordinal; conflicting matching source records cause failure",
+  "copy_number_counts": {
+    "matched_sample_vials": 10150,
+    "matched_source_aliquots": 10150,
+    "sample_gene_calls": 60900,
+    "target_gene_rows": 6
+  },
+  "genes": [
+    "TP53",
+    "RB1",
+    "CDKN2A",
+    "CDKN2B",
+    "PTEN",
+    "NF1"
+  ],
+  "identity_policy": "exact 16-character TCGA sample and vial; source aliquots recorded; no patient-only joins",
+  "manifest_sha256": "3df4b28dd409fc1b038bc036340fb3ca1b9801ac742469ea57bb00dce4c53890",
+  "mutation_counts": {
+    "matched_rows": 5958,
+    "matched_source_aliquots": 4015,
+    "passing_consequence_rows": 6245,
+    "positive_sample_gene_pairs": 5107,
+    "source_rows": 3600963,
+    "target_gene_rows": 8264
+  },
+  "mutation_filter": {
+    "FILTER": "PASS",
+    "Variant_Classification": [
+      "Frame_Shift_Del",
+      "Frame_Shift_Ins",
+      "In_Frame_Del",
+      "In_Frame_Ins",
+      "Missense_Mutation",
+      "Nonsense_Mutation",
+      "Nonstop_Mutation",
+      "Splice_Site",
+      "Translation_Start_Site"
+    ],
+    "negative_policy": "absence remains missing; no coverage assertion"
+  },
+  "output_sha256": "f02e526f99588f2af55a480e93d15a9840eddd76d5c85bc4ada4f71cfab32729",
+  "source_sha256": {
+    "annotations": "7ade4fa7f37074107fbec0da3b7e94059549dab9a0220c29700cdcc3b7357d76",
+    "gene_cn": "2385dbf568458ae943c51b6f29b1e933ebb5b83acb03e783cb89ccaf241abfb1",
+    "maf": "cb0caa0e3a80a24cc4ccaaacc95c690a4032cc87c8ac78519a5b33f3aa3f6b81",
+    "manifest": "3df4b28dd409fc1b038bc036340fb3ca1b9801ac742469ea57bb00dce4c53890"
+  }
+}

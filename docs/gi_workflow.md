@@ -1,6 +1,6 @@
 # TCGA GI workflow: current implementation and prerequisites
 
-This is a research workflow. The primary and ASCAT2 manifests are locked to GDC release 46.0, clinical inputs are checksum-pinned, and a 20-sample regression fixture is included. Dataset acquisition and the full run must complete before the outputs can be treated as a reference. The clinical WES adapter is standalone because no WES CNV pipeline was found in this workspace.
+This is a research workflow. The primary and ASCAT2 manifests are locked to GDC release 46.0, clinical inputs are checksum-pinned, and a 20-sample regression fixture is included. The completed research run is in `results/gi_tcga/`; its gate and provenance are provided alongside the outputs. The clinical WES adapter is standalone because no WES CNV pipeline was found in this workspace.
 
 ## Open GDC primary segment acquisition
 
@@ -31,4 +31,4 @@ After providing the inputs, install the package in the analysis environment and 
 
 ## Limitations before reporting
 
-PFI and OS outcome models are pre-specified in `methods.md` and run only after the sanity gate; none have been run on TCGA in this workflow yet. Cut-off optimization is not permitted. TCGA sarcomas are overwhelmingly malignant, so eventual outcome work would examine prognosis within malignancy; it cannot calibrate benign/malignant discrimination. The Croce array-CGH cut-offs are transferred to SNP6 as exploratory benchmarks, not validated diagnostic thresholds.
+PFI and OS outcome models were pre-specified in `methods.md` and run only after the sanity gate. Cut-off optimization is not permitted. TCGA sarcomas are overwhelmingly malignant, so outcome models examine prognosis within malignancy; they cannot calibrate benign/malignant discrimination. The Croce array-CGH cut-offs are transferred to SNP6 as exploratory benchmarks, not validated diagnostic thresholds.

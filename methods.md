@@ -1,10 +1,10 @@
 # TCGA genomic index: prespecified methods
 
-**Status:** Analysis plan, frozen before fitting any outcome model. The primary
-file manifest and selected clinical sources are locked, but cohort GI and
-validation outcomes have not yet been produced; this file is not evidence that
-the study has run. Exploratory additions must be
-labeled and must not change the primary setting after seeing outcomes.
+**Status:** The primary settings and outcome models were specified before
+fitting; the completed run is in `results/gi_tcga/`. The paragraphs below
+identify clarifications and the sensitivity-filter correction made after an
+interim run. Exploratory additions must be labeled and must not change the
+primary setting after seeing outcomes.
 
 ## Inputs and identity
 
