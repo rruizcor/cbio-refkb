@@ -14,7 +14,7 @@ import platform
 import sys
 
 import refkb.genomic_index as gi_core
-from refkb.genomic_index import GIConfig, MaskInterval, Segment, compute_genomic_index
+from refkb.genomic_index import ArmInterval, GIConfig, MaskInterval, Segment, compute_genomic_index
 
 
 def hash_file(path, algorithm="sha256"):
@@ -135,6 +135,19 @@ def main():
     if actual_mask_hash != inputs["mask_sha256"]:
         raise ValueError("Mask does not match pinned SHA-256 in config")
     masks = read_masks(mask_path)
+    # Whole-arm / whole-chromosome rule (docs/gi_arm_rule.md). Absent from a config = the v1 behaviour exactly.
+    arm_rule = config.get("arm_rule")
+    arms, arm_kwargs = (), {}
+    if arm_rule is not None:
+        arms_path = Path(arm_rule["arms_bed"])
+        if hash_file(arms_path) != arm_rule["arms_sha256"]:
+            raise ValueError("Arms BED does not match pinned SHA-256 in config")
+        arms = []
+        for line in arms_path.read_text().splitlines():
+            if line.strip() and not line.startswith(("#", "track", "browser")):
+                chrom, start, end, arm = line.split("\t")[:4]
+                arms.append(ArmInterval(chrom, int(start), int(end), arm))
+        arm_kwargs = {"arm_collapse": arm_rule["arm_collapse"], "arm_fraction": arm_rule["arm_fraction"]}
     manifest_path = Path(inputs["manifest"])
     manifest = json.loads(manifest_path.read_text())
     raw_dir = Path(inputs.get("raw_dir", "data/gi/segments"))
@@ -217,10 +230,10 @@ def main():
                                     loss_threshold=config["thresholds"]["loss"], min_probes=min_probes,
                                     min_size=size, merge=merge, autosomes_only=config["mask"]["autosomes_only"],
                                     max_merge_gap=config["mask"]["max_merge_gap"],
-                                    low_purity_threshold=config["thresholds"]["low_purity"])
+                                    low_purity_threshold=config["thresholds"]["low_purity"], **arm_kwargs)
                     try:
                         result = compute_genomic_index(abs_segments if mode == "absolute_cn" else segments,
-                                                       masks=masks, config=opts, purity=purity, ploidy=ploidy)
+                                                       masks=masks, config=opts, purity=purity, ploidy=ploidy, arms=arms)
                     except ValueError as exc:
                         if str(exc) != "no callable unmasked bases after filtering" or (mode == "log2" and merge and size == 0):
                             raise
@@ -231,6 +244,13 @@ def main():
                     if mode == "log2" and merge and size == 0:
                         row.update({key: getattr(result, key) for key in ("A", "C", "GI", "n_gains", "n_losses", "fraction_genome_altered")})
                         flags.extend(result.qc_flags)
+                        if arm_rule is not None:
+                            row["arm_events_collapsed"] = result.arm_events_collapsed
+                            # the primary setting again under each pre-specified alternative of the arm rule
+                            for alt_name, alt in arm_rule["sensitivity"].items():
+                                alt_opts = replace(opts, arm_collapse=alt["arm_collapse"], arm_fraction=alt.get("arm_fraction", opts.arm_fraction))
+                                row["gi_log2_merge_on_minsize_0_" + alt_name] = compute_genomic_index(
+                                    segments, masks=masks, config=alt_opts, purity=purity, ploidy=ploidy, arms=arms).GI
         row["qc_flags"] = ";".join(sorted(set(flags)))
         rows.append(row)
         if len(rows) % 250 == 0:

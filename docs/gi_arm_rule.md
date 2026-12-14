@@ -65,4 +65,10 @@ fixture.
 
 ## Amendments
 
-None.
+- 2026-12-13, during implementation, before any data run. Check 4 ("byte for byte") is read as: every v1 field
+  of the regression fixture's output equals the frozen v1 `expected.json`, and the three fields the rule adds
+  (`arm_collapse`, `arm_fraction` in the parameters; `arm_events_collapsed` per sample) read off, 0.9 and 0. The
+  output cannot stay literally byte-identical once the parameters record the new keys; the frozen file is left
+  as v1 generated it. Also: the first draft of check 2's test was built with losses covering 87.8% of the arm,
+  below the threshold, so it correctly counted 3; the test was rebuilt to 96% coverage as the check intends. The
+  rule did not change.

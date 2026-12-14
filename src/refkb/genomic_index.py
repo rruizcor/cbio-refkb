@@ -31,6 +31,14 @@ class MaskInterval:
 
 
 @dataclass(frozen=True)
+class ArmInterval:
+    chrom: str
+    start: int
+    end: int
+    arm: str
+
+
+@dataclass(frozen=True)
 class GIConfig:
     mode: str = "log2"
     gain_threshold: float = 0.25
@@ -41,6 +49,10 @@ class GIConfig:
     autosomes_only: bool = True
     max_merge_gap: int | None = None
     low_purity_threshold: float = 0.3
+    # Whole-arm / whole-chromosome rule, pre-specified in docs/gi_arm_rule.md. Off by default, so callers that do
+    # not ask for it get the v1 counts exactly; it needs the build's arms passed as ``arms``.
+    arm_collapse: bool = False
+    arm_fraction: float = 0.9
 
 
 @dataclass(frozen=True)
@@ -54,6 +66,7 @@ class GIResult:
     covered_bases: int
     altered_bases: int
     qc_flags: tuple[str, ...]
+    arm_events_collapsed: int = 0
 
 
 def _chrom(value: str) -> str:
@@ -123,6 +136,7 @@ def compute_genomic_index(
     *,
     purity: float | None = None,
     ploidy: float | None = None,
+    arms: Iterable[ArmInterval] = (),
 ) -> GIResult:
     """Compute GI = A²/C (zero when A=C=0) for one sample.
 
@@ -157,6 +171,17 @@ def compute_genomic_index(
     if config.max_merge_gap is not None and (not isinstance(config.max_merge_gap, int) or
                                               isinstance(config.max_merge_gap, bool) or config.max_merge_gap < 0):
         raise ValueError("max_merge_gap must be a nonnegative integer or None")
+    if not isinstance(config.arm_collapse, bool):
+        raise ValueError("arm_collapse must be a boolean")
+    arm_fraction = _finite(config.arm_fraction, "arm_fraction")
+    if not 0 < arm_fraction <= 1:
+        raise ValueError("arm_fraction must be in (0, 1]")
+    arms_by_chr: dict[str, list[tuple[int, int, str]]] = {}
+    for a in arms:
+        chrom, start, end = _interval(a.chrom, a.start, a.end)
+        arms_by_chr.setdefault(chrom, []).append((start, end, a.arm))
+    if config.arm_collapse and not arms_by_chr:
+        raise ValueError("arm_collapse requires the build's chromosome arms")
     low_purity = _finite(config.low_purity_threshold, "low_purity_threshold")
     if not 0 <= low_purity <= 1:
         raise ValueError("low_purity_threshold must be in [0, 1]")
@@ -200,6 +225,9 @@ def compute_genomic_index(
     # Only the previous unmasked event can be merged. An excluded or neutral
     # segment breaks the run, preventing bridging of unobserved/neutral sequence.
     previous: tuple[str, int, int] | None = None  # chromosome, state, end
+    # Bookkeeping for the arm rule only; it does not change the counts above it.
+    retained: list[tuple[str, list[tuple[int, int]]]] = []      # every retained record's unmasked pieces
+    events: list[tuple[str, int, list[tuple[int, int]]]] = []   # each counted event's unmasked pieces
     for chrom, start, end, segment in ordered:
         if segment.original_size is not None and (not isinstance(segment.original_size, int) or isinstance(segment.original_size, bool)
                                                   or segment.original_size < end - start):
@@ -229,6 +257,7 @@ def compute_genomic_index(
             state = 1 if value >= gain else -1 if value < loss else 0
         length = sum(right - left for left, right in pieces)
         covered += length
+        retained.append((chrom, pieces))
         if state == 0:
             previous = None
             continue
@@ -248,12 +277,40 @@ def compute_genomic_index(
                 n_gains += 1
             else:
                 n_losses += 1
+            events.append((chrom, state, list(pieces)))
+        else:
+            events[-1][2].extend(pieces)
         previous = (chrom, state, piece_end)
     if covered == 0:
         raise ValueError("no callable unmasked bases after filtering")
+    collapsed = 0
+    if config.arm_collapse:
+        # docs/gi_arm_rule.md: per arm and state, if that state's altered unmasked bases are >= arm_fraction of the
+        # arm's callable bases, every event of that state touching the arm (or both arms) becomes ONE event.
+        def inside(pieces: list[tuple[int, int]], lo: int, hi: int) -> int:
+            return sum(max(0, min(r, hi) - max(l, lo)) for l, r in pieces)
+        for chrom in sorted({e[0] for e in events}):
+            chrom_arms = arms_by_chr.get(chrom, [])
+            callable_bp = {arm: sum(inside(p, lo, hi) for c, p in retained if c == chrom) for lo, hi, arm in chrom_arms}
+            for state in (1, -1):
+                evs = [e for e in events if e[0] == chrom and e[1] == state]
+                if not evs:
+                    continue
+                qualifying = [(lo, hi) for lo, hi, arm in chrom_arms
+                              if callable_bp[arm] > 0 and sum(inside(e[2], lo, hi) for e in evs) >= arm_fraction * callable_bp[arm]]
+                if not qualifying:
+                    continue
+                group = [e for e in evs if any(inside(e[2], lo, hi) > 0 for lo, hi in qualifying)]
+                drop = len(group) - 1
+                if drop > 0:
+                    collapsed += drop
+                    if state == 1:
+                        n_gains -= drop
+                    else:
+                        n_losses -= drop
     alterations = n_gains + n_losses
     chromosomes = len(changed_chroms)
     flags = ("low_purity",) if purity is not None and purity < low_purity else ()
     return GIResult(alterations, chromosomes,
                     alterations * alterations / chromosomes if chromosomes else 0.0,
-                    n_gains, n_losses, altered / covered, covered, altered, flags)
+                    n_gains, n_losses, altered / covered, covered, altered, flags, collapsed)
