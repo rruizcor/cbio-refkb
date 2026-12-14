@@ -39,8 +39,10 @@ def segment_files(wildcards):
 rule all:
     input:
         f"{OUT}/gi_tcga_samples.tsv",
+        f"{OUT}/gi_tcga_samples.parquet",
         f"{OUT}/sanity_gate.passed",
         f"{OUT}/provenance.json",
+        f"{OUT}/run_methods.md",
         expand(f"{OUT}/{{name}}", name=ANALYSIS_OUTPUTS)
 
 
@@ -154,3 +156,36 @@ rule gi_analysis:
     shell:
         "Rscript {input.script:q} --samples {input.samples:q} --gate {params.gate:q} "
         "--config {input.config:q} --outdir {params.outdir:q}"
+
+
+rule gi_run_methods:
+    input:
+        samples=f"{OUT}/gi_tcga_samples.tsv",
+        marker=f"{OUT}/sanity_gate.passed",
+        config=GI_CONFIG,
+        provenance=f"{OUT}/provenance.json",
+        annotations=ANNOTATION_PROVENANCE,
+        script="workflow/scripts/gi_run_methods.py"
+    output:
+        f"{OUT}/run_methods.md"
+    params:
+        gate=f"{OUT}/sanity_gate.json"
+    shell:
+        "python {input.script:q} --samples {input.samples:q} --gate {params.gate:q} "
+        "--config {input.config:q} --provenance {input.provenance:q} "
+        "--annotations-provenance {input.annotations:q} --output {output:q}"
+
+
+rule gi_parquet:
+    input:
+        samples=f"{OUT}/gi_tcga_samples.tsv",
+        marker=f"{OUT}/sanity_gate.passed",
+        config=GI_CONFIG,
+        script="workflow/scripts/gi_to_parquet.py"
+    output:
+        f"{OUT}/gi_tcga_samples.parquet"
+    params:
+        gate=f"{OUT}/sanity_gate.json"
+    shell:
+        "python {input.script:q} --samples {input.samples:q} --config {input.config:q} "
+        "--gate {params.gate:q} --output {output:q}"

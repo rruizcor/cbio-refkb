@@ -20,6 +20,7 @@ class Segment:
     log2_ratio: float | None = None
     total_cn: float | None = None
     probes: int | None = None
+    original_size: int | None = None
 
 
 @dataclass(frozen=True)
@@ -128,7 +129,9 @@ def compute_genomic_index(
     A counts gains and losses, C counts affected chromosomes. Filtering by probe
     count and length uses original segment counts and lengths, before clipping
     and merging; entirely masked segments are discarded before those filters.
-    Segments must not overlap. A source segment split by a mask remains one
+    Segments must not overlap. ``original_size`` preserves the source length
+    if a caller has trimmed an overlapping shared endpoint before passing it in.
+    A source segment split by a mask remains one
     event. With merging enabled, consecutive same-state events are combined if
     consecutive retained records on a chromosome with the same state, unless
     an integer ``max_merge_gap`` bounds their gap; neutral or filtered records
@@ -198,6 +201,9 @@ def compute_genomic_index(
     # segment breaks the run, preventing bridging of unobserved/neutral sequence.
     previous: tuple[str, int, int] | None = None  # chromosome, state, end
     for chrom, start, end, segment in ordered:
+        if segment.original_size is not None and (not isinstance(segment.original_size, int) or isinstance(segment.original_size, bool)
+                                                  or segment.original_size < end - start):
+            raise ValueError("original_size must be an integer at least the retained interval length")
         # A fully masked record contains no evidence and must not split an
         # otherwise continuous same-state event at a centromere or gap.
         pieces = _unmasked(start, end, masks_by_chr.get(chrom, []))
@@ -210,7 +216,7 @@ def compute_genomic_index(
             if segment.probes < config.min_probes:
                 previous = None
                 continue
-        if end - start < config.min_size:
+        if (segment.original_size if segment.original_size is not None else end - start) < config.min_size:
             previous = None
             continue
         if config.mode == "absolute_cn":

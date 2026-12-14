@@ -103,6 +103,8 @@ def test_gdc_shared_endpoint_trimmed_and_larger_overlap_rejected(tmp_path):
     segments = samples.checked_segments(make(100), tmp_path, "log2", qc)
     assert segments[0].end == segments[1].start
     assert qc == ["log2_shared_endpoints_trimmed_1"]
+    from refkb.genomic_index import GIConfig, compute_genomic_index
+    assert compute_genomic_index(segments, config=GIConfig(min_probes=10, min_size=101)).GI > 0
     with pytest.raises(ValueError, match="more than one"):
         samples.checked_segments(make(99), tmp_path, "log2")
 

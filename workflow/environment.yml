@@ -6,6 +6,7 @@ channels:
   - bioconda
 dependencies:
   - python=3.13.9
+  - pyarrow=21.0.0
   - snakemake=9.23.1
   - pytest=9.0.2
   - r-base=4.5.2

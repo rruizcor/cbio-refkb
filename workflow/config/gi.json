@@ -30,7 +30,7 @@
   "genome_build": "GRCh38",
   "primary": {"mode": "log2", "merge": true, "min_probes": 10, "min_size": 0},
   "thresholds": {"gain": 0.25, "loss": -0.25, "low_purity": 0.3},
-  "sensitivity": {"modes": ["log2", "log2_purity_adjusted", "absolute_cn"], "merge": [true, false], "min_sizes": [0, 1000000, 5000000]},
+  "sensitivity": {"modes": ["log2", "log2_purity_adjusted", "absolute_cn"], "merge": [true, false], "min_sizes": [0, 1000000, 5000000], "absolute_cn_min_probes": null},
   "mask": {"autosomes_only": true, "max_merge_gap": null},
   "sanity": {"min_n_per_subtype": 3, "reference_subtype": "SS", "high_subtypes": ["DDLPS", "LMS", "UPS", "MFS"]},
   "analysis": {"min_cox_n": 20, "min_cox_events": 10}

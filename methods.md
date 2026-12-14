@@ -29,6 +29,12 @@ and gene-level CN. Match patient and sample identities explicitly; record source
 versions, hashes, mappings and missingness. Wild type cannot be inferred from
 absence of a mutation without adequate assay coverage. ASCAT and ABSOLUTE are
 separate estimates; report their provenance and any matching uncertainty.
+The MC3 annotations retain only PASS protein-altering calls and require an exact
+sample-vial match; a missing mutation remains unknown, rather than wild type.
+Gene-level CN uses the supplied thresholded GISTIC states and the same vial.
+Source aliquots are recorded; status is not a claim of pathogenicity. This
+paragraph was added after the interim outcome run to document filters already
+implemented before that run; it did not change an outcome model or threshold.
 
 ## Primary GI and sensitivity
 
@@ -44,6 +50,10 @@ parameters, including the full sensitivity grid.
 When two GDC segments share a single endpoint, that base is assigned to the
 earlier segment and the sample receives a QC flag; larger overlaps fail. The
 primary source validation found 300 files with at least one such boundary.
+After an interim primary outcome run, the implementation was corrected to
+retain the original segment length when applying the 1 Mb and 5 Mb sensitivity
+filters at those boundaries. The primary minimum size remains zero; the final
+run repeats the gate and outcome analysis using the corrected core.
 
 The hg19/GRCh37 and hg38/GRCh38 masks use pinned UCSC gap and cytoband snapshots;
 they include gaps, `acen` centromere bands and acrocentric p arms. Arm intervals,

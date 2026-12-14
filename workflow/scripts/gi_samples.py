@@ -89,7 +89,7 @@ def checked_segments(record, raw_dir, mode, qc=None):
         if normalized and chrom_key(normalized[-1]) == chrom_key(segment) and segment.start < normalized[-1].end:
             if normalized[-1].end - segment.start != 1 or normalized[-1].end >= segment.end:
                 raise ValueError("GDC segments overlap by more than one shared endpoint")
-            segment = replace(segment, start=normalized[-1].end)
+            segment = replace(segment, start=normalized[-1].end, original_size=segment.end - segment.start)
             corrections += 1
         normalized.append(segment)
     if qc is not None and corrections:
@@ -196,7 +196,7 @@ def main():
                         row[col] = ""
                         continue
                     # ASCAT has no probe-count column. Do not imply it passes the SNP6 filter.
-                    min_probes = None if mode == "absolute_cn" else primary["min_probes"]
+                    min_probes = config["sensitivity"]["absolute_cn_min_probes"] if mode == "absolute_cn" else primary["min_probes"]
                     opts = GIConfig(mode=mode, gain_threshold=config["thresholds"]["gain"],
                                     loss_threshold=config["thresholds"]["loss"], min_probes=min_probes,
                                     min_size=size, merge=merge, autosomes_only=config["mask"]["autosomes_only"],
