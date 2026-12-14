@@ -247,9 +247,11 @@ def main():
                         if arm_rule is not None:
                             row["arm_events_collapsed"] = result.arm_events_collapsed
                             # the primary setting again under each pre-specified alternative of the arm rule
-                            for alt_name, alt in arm_rule["sensitivity"].items():
-                                alt_opts = replace(opts, arm_collapse=alt["arm_collapse"], arm_fraction=alt.get("arm_fraction", opts.arm_fraction))
-                                row["gi_log2_merge_on_minsize_0_" + alt_name] = compute_genomic_index(
+                            # (never name this loop variable `alt`: that is the sample's ASCAT record, read below)
+                            for variant_name, variant in arm_rule["sensitivity"].items():
+                                alt_opts = replace(opts, arm_collapse=variant["arm_collapse"],
+                                                   arm_fraction=variant.get("arm_fraction", opts.arm_fraction))
+                                row["gi_log2_merge_on_minsize_0_" + variant_name] = compute_genomic_index(
                                     segments, masks=masks, config=alt_opts, purity=purity, ploidy=ploidy, arms=arms).GI
         row["qc_flags"] = ";".join(sorted(set(flags)))
         rows.append(row)
