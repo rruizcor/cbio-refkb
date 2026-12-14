@@ -75,6 +75,16 @@ transitions <- do.call(rbind, lapply(grid, function(nm) {
              fraction_changed=if (any(ok)) mean(x$category[ok] != alt[ok]) else NA_real_, n_missing=sum(!ok))
 }))
 if (is.null(transitions)) transitions <- data.frame(setting=character(), n_comparable=integer(), n_changed=integer(), fraction_changed=double(), n_missing=integer())
+if (length(grid)) {
+  comparable <- changed <- rep(FALSE, nrow(x))
+  for (nm in grid) {
+    v <- suppressWarnings(as.numeric(x[[nm]])); ok <- is.finite(v)
+    comparable <- comparable | ok
+    changed <- changed | (ok & !is.na(category(v)) & category(v) != x$category)
+  }
+  transitions <- rbind(transitions, data.frame(setting="ANY_AVAILABLE_SETTING", n_comparable=sum(comparable),
+    n_changed=sum(changed), fraction_changed=if (any(comparable)) sum(changed)/sum(comparable) else NA_real_, n_missing=sum(!comparable)))
+}
 write_table(transitions, "gi_category_robustness.tsv")
 transition_detail <- do.call(rbind,lapply(grid,function(nm){
   v <- suppressWarnings(as.numeric(x[[nm]])); alt <- category(v); ok <- !is.na(alt) & is.finite(v)
@@ -161,4 +171,4 @@ notes <- c("All results are exploratory associations in an observational cohort;
            paste("Cox and Kaplan-Meier minima:",minimum_n,"patients and",minimum_events,"events. Quartile models are unavailable when boundaries are tied or any quartile empty."),
            "Gene status is accepted only when provided; an absent mutation or gene-level CN annotation is explicitly unavailable, never interpreted as wild type. Columns named GENE_mutation and GENE_cn are treated separately; GENE or GENE_status is unspecified.")
 writeLines(c("# GI analysis notes", "", paste0("- ",notes), "", paste("Sample SHA-256:",sample_hash), paste("Config SHA-256:",config_hash)),file.path(out,"analysis_notes.md")); outputs <- c(outputs,"analysis_notes.md")
-jsonlite::write_json(list(sample_sha256=sample_hash,config_sha256=config_hash,gate_sha256=sha256(opts[["--gate"]]),config=config,outputs=outputs,notes=notes),file.path(out,"analysis_provenance.json"),auto_unbox=TRUE,pretty=TRUE,null="null")
+jsonlite::write_json(list(sample_sha256=sample_hash,config_sha256=config_hash,gate_sha256=sha256(opts[["--gate"]]),analysis_script_sha256=sha256("workflow/scripts/gi_analysis.R"),config=config,outputs=outputs,notes=notes),file.path(out,"analysis_provenance.json"),auto_unbox=TRUE,pretty=TRUE,null="null")

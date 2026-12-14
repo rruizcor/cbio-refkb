@@ -74,6 +74,7 @@ def test_synthetic_analysis_and_unavailable_comparators(rscript, tmp_path):
     with (out / 'gi_category_robustness.tsv').open() as f:
         robustness = list(csv.DictReader(f,delimiter='\t'))
     assert int(robustness[0]['n_changed']) == 0
+    assert any(r['setting'] == 'ANY_AVAILABLE_SETTING' and int(r['n_changed']) == 0 for r in robustness)
     with (out / 'gi_by_genotype.tsv').open() as f:
         genotypes = list(csv.DictReader(f, delimiter='\t'))
     assert any(r['gene'] == 'TP53' and r['annotation_type'] == 'copy_number' and r['status'] == 'unavailable' for r in genotypes)
